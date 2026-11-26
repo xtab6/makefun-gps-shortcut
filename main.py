@@ -11,6 +11,7 @@ output folder are cleaned; the folder itself is never removed.
 """
 
 import os
+import shutil
 
 LINE = (
     "The map sent us through a film set, so technically you did not "
@@ -23,13 +24,15 @@ MAX_CHARS = 200
 
 
 def clean_output_dir(path):
-    """Remove the output folder's contents, leaving the folder in place."""
+    """Remove the output folder's contents, leaving the folder in place.
+
+    Handles nested directories and symlinks: directories (that are not
+    symlinks) are removed recursively, everything else is unlinked.
+    """
     for name in os.listdir(path):
         item = os.path.join(path, name)
         if os.path.isdir(item) and not os.path.islink(item):
-            for sub in os.listdir(item):
-                os.remove(os.path.join(item, sub))
-            os.rmdir(item)
+            shutil.rmtree(item)
         else:
             os.remove(item)
 
